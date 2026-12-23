@@ -30,13 +30,25 @@ h1{font-size:1.6rem;line-height:1.2;color:var(--ink);margin:0 0 12px}
 #top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;min-height:60px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
 #top strong{color:var(--ink)}
 #items p{padding:16px;margin:0;color:var(--muted)}
-#items button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:12px 16px}
+#items button[data-chat]{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:12px 16px}
 #items button.on{background:#e6ecf9}
 #items span{display:block;color:var(--muted);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #items .new b::after{content:attr(data-n);background:#b23247;color:#fff;border-radius:10px;padding:1px 8px;font-size:.8rem;margin-left:8px}
 #items .new span{color:#20242f;font-weight:600}
 #items h2{margin:0;padding:14px 16px 6px;font-size:.88rem;color:var(--muted);border-bottom:1px solid var(--line)}
-#add,#addCh{display:block;margin:16px;width:calc(100% - 32px)}
+#add,#addCh,#addCo{display:block;margin:16px;width:calc(100% - 32px)}
+#doc{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.item{flex:none;width:100%;max-width:600px;background:#eef1f7;border-radius:4px 14px 14px 14px;padding:10px 13px}
+.item.off{background:#fff;box-shadow:inset 0 0 0 1px var(--edge)}.item.off .head b,.item.off .video img{opacity:.55}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}.head b{flex:1 1 180px;color:var(--ink);overflow-wrap:anywhere}
+.tools{display:flex;align-items:center}.tools label{display:flex;align-items:center;gap:7px;min-height:40px;margin-right:8px;font-size:.88rem;white-space:pre}.tools label span{margin-left:-7px}.tools input{width:20px;height:20px;margin:0}
+.tools button{width:40px;height:40px;border:0;background:none;border-radius:6px;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}.tools button:disabled{opacity:.3;cursor:default}.tools [data-do=delete]{color:#a92d3f}
+.tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.video{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;padding:0;background:#111;overflow:hidden}
+.video img{width:100%;height:100%;object-fit:cover;display:block}
+.video svg{position:absolute;inset:0;margin:auto;width:64px;height:64px;fill:#fff;background:rgba(20,28,56,.8);border-radius:50%;padding:16px 14px 16px 18px}
+.item .link{padding:6px 0}
+#coBar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}#coBar>*{flex:1;justify-content:center;text-align:center;background:#fff}
 .danger{color:#a92d3f}
 .box{border:0;border-radius:8px;padding:22px;width:min(440px,calc(100vw - 24px));color:inherit}
 .box::backdrop{background:rgba(20,28,56,.5)}
@@ -61,6 +73,9 @@ header strong{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;whi
 #text{flex:1;min-width:0;resize:none;border:1px solid var(--edge);border-radius:6px;padding:10px 12px;height:46px;max-height:40vh}
 #text::placeholder{white-space:nowrap}
 .photo{border:1px solid var(--ink);color:var(--ink);border-radius:6px;font-weight:600;min-height:46px;padding:0 14px;display:flex;align-items:center;cursor:pointer}
+.icon{flex:none;width:46px;height:46px;padding:0!important;display:flex;align-items:center;justify-content:center}
+.icon svg,.pdf svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pdf{display:flex;align-items:center;gap:8px;text-align:left;overflow-wrap:anywhere}.pdf svg{width:20px;height:20px}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
 #zoom{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#111;overflow:auto}
 #zoom img{display:block;margin:auto;max-width:none;width:max(100%,900px)}
@@ -70,6 +85,7 @@ header strong{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;whi
 .open #list{display:none}
 .open #chat{display:flex}
 @media(max-width:760px){
+ .tools{flex:1}.tools label{margin-right:auto}
  #form .main{padding:0 14px}
  .grid{gap:4px}.grid label{font-size:.88rem;gap:6px}
  header{padding:8px}header .link{padding:10px 4px;font-size:.92rem}#title i{display:block;margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
@@ -79,23 +95,26 @@ header strong{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;whi
 <body>
 <form id="login" hidden>
   <h1>Discuter avec vos enseignants</h1>
-  <p>Envoyez du texte ou des photos de votre travail quand vous voulez.</p>
+  <p>Envoyez du texte, des photos ou des PDF de votre travail quand vous voulez.</p>
   <label for="who">Votre nom</label><select id="who" required disabled><option value="">Chargement…</option></select>
   <label for="pass">Mot de passe</label><input id="pass" type="password" required maxlength="100" autocomplete="current-password">
   <button class="main" id="enter">Entrer</button>
   <p id="lMsg" role="status" style="color:#a92d3f;font-weight:600"></p>
 </form>
 <div id="app" hidden>
-  <nav id="list" aria-label="Conversations"><div id="top"><strong id="whoami"></strong><button class="link" id="quit">Quitter</button></div><button class="main" id="addCh" hidden>Ajouter un canal d’annonces</button><div id="items"></div><button class="main" id="add" hidden>Ajouter un étudiant</button></nav>
+  <nav id="list" aria-label="Conversations"><div id="top"><strong id="whoami"></strong><button class="link" id="quit">Quitter</button></div><button class="main" id="addCh" hidden>Ajouter un canal d’annonces</button><div id="items"><button class="main" id="addCo" hidden>Ajouter un cours</button></div><button class="main" id="add" hidden>Ajouter un étudiant</button></nav>
   <section id="chat">
     <header><button class="link" id="back">← Retour</button><strong id="title"></strong><button class="link" id="edit" hidden>Modifier</button><button class="link danger" id="del" hidden>Supprimer</button></header>
     <div id="log" role="log" tabindex="0" aria-label="Messages"></div>
+    <div id="doc" tabindex="0" role="region" aria-label="Contenu du cours" hidden></div>
     <p id="status" role="status"></p>
     <form id="form">
-      <label class="photo">Photo<input id="file" type="file" accept="image/*" multiple></label>
+      <label class="photo icon" title="Envoyer une photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M3.5 17.5l5-4.5 3.5 3 4-4.5 4.5 4.5"/></svg><input id="file" type="file" accept="image/*" multiple aria-label="Envoyer une photo"></label>
+      <label class="photo icon" title="Joindre un PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.5 8.6a1.7 1.7 0 0 1-2.5-2.5l7.8-7.8"/></svg><input id="pdf" type="file" accept="application/pdf,.pdf" multiple aria-label="Joindre un PDF"></label>
       <textarea id="text" rows="1" maxlength="20000" aria-label="Votre message" placeholder="Message"></textarea>
-      <button class="main">Envoyer</button>
+      <button class="main icon" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button>
     </form>
+    <div id="coBar" hidden><label class="photo"><span id="coPdfText">Ajouter un PDF</span><input id="coPdf" type="file" accept="application/pdf,.pdf" multiple></label><button type="button" class="photo" id="coVideo">Ajouter une vidéo</button></div>
   </section>
 </div>
 <dialog id="addBox" class="box" aria-labelledby="addTitle"><form id="addForm">
@@ -111,20 +130,28 @@ header strong{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;whi
 </form></dialog>
 <dialog id="chBox" class="box" aria-labelledby="chTitle"><form id="chForm">
   <h1 id="chTitle"></h1>
-  <label for="chName">Nom du canal</label><input id="chName" required minlength="2" maxlength="60" autocomplete="off" placeholder="Algèbre linéaire">
+  <label for="chName" id="chLabel">Nom du canal</label><input id="chName" required minlength="2" maxlength="60" autocomplete="off" placeholder="Algèbre linéaire">
   <fieldset><legend>Classes qui peuvent le voir</legend><div class="grid"><div><b>L1</b><label><input type="checkbox" value="L1 IIA">L1 IIA</label><label><input type="checkbox" value="L1 MEDD">L1 MEDD</label><label><input type="checkbox" value="L1 TC">L1 TC</label></div><div><b>L2</b><label><input type="checkbox" value="L2 IIA">L2 IIA</label><label><input type="checkbox" value="L2 MEDD">L2 MEDD</label><label><input type="checkbox" value="L2 TC">L2 TC</label></div><div><b>L3</b><label><input type="checkbox" value="L3 IIA">L3 IIA</label><label><input type="checkbox" value="L3 MEDD">L3 MEDD</label><label><input type="checkbox" value="L3 TC">L3 TC</label></div></div>
   <button type="button" class="link" id="chAll">Tout cocher</button></fieldset>
-  <p>Tous les enseignants voient ce canal et peuvent y écrire.</p>
+  <p id="chInfo"></p>
   <p class="bad" id="chMsg" role="status"></p>
   <button class="main" id="chOk">Enregistrer</button> <button type="button" class="link" id="chNo">Annuler</button>
+</form></dialog>
+<dialog id="viBox" class="box" aria-labelledby="viTitle"><form id="viForm">
+  <h1 id="viTitle">Ajouter une vidéo</h1>
+  <label for="viLink">Lien YouTube</label><input id="viLink" required maxlength="500" autocomplete="off" inputmode="url" placeholder="https://www.youtube.com/watch?v=…">
+  <label for="viName">Nom de la vidéo</label><input id="viName" required maxlength="120" autocomplete="off">
+  <p class="bad" id="viMsg" role="status"></p>
+  <button class="main" id="viOk">Ajouter</button> <button type="button" class="link" id="viNo">Annuler</button>
 </form></dialog>
 <dialog id="zoom"><img alt="Photo agrandie"><button>Fermer</button></dialog>
 <script>
 const STUDENT_REFRESH=15000,TEACHER_REFRESH=10000; // milliseconds
 const $=id=>document.getElementById(id);
+const addCo=$("addCo"); // drawList puts this button between the announcements and the courses
 const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>"abcdefghijklmnopqrstuvwxyz012345"[b%32]).join("");
-let me=null,messages=[],people=[],channels=[],last=0,loaded=false,admin=false,outbox=[],pics={},current="",session=0,running=false,timer=0,seen={};
+let me=null,messages=[],people=[],channels=[],courses=[],docs={},last=0,loaded=false,admin=false,outbox=[],pics={},pdfs={},current="",session=0,running=false,timer=0,seen={};
 
 // ---------- server ----------
 /** Calls one of the functions defined in database.sql. */
@@ -142,20 +169,20 @@ async function sync(){
     let again;
     do{
       again=false;
-      const m=outbox[0],r=await api("chat_sync",{p_token:me.token,p_after:last,p_message:m?{client:m.id,to:m.to,text:m.text,photo:m.photo}:null});
+      const m=outbox[0],r=await api("chat_sync",{p_token:me.token,p_after:last,p_message:m?{client:m.id,to:m.to,text:m.text,photo:m.photo,pdf:m.pdf,name:m.file}:null});
       if(s!==session) break;
       if(r.error==="session"){leave("Votre session est terminée. Entrez à nouveau votre mot de passe.");break}
       if(r.error==="refused"&&m){outbox.shift();draw();$("status").textContent="Un message n’a pas pu être envoyé.";continue}
       if(r.error) throw new Error(r.error);
-      if(m){outbox.shift();const got=r.messages.find(x=>x.client===m.id);if(got&&got.photo) pics[got.id]=m.photo}
+      if(m){outbox.shift();const got=r.messages.find(x=>x.client===m.id);if(got&&got.photo) pics[got.id]=m.photo;if(got&&got.file) pdfs[got.id]=pdfUrl(m.pdf)}
       messages.push(...r.messages);if(r.messages.length) last=r.messages[r.messages.length-1].id;
       const list=r.channels||[];
       if(loaded&&last&&list.some(c=>!channels.some(o=>o.id===c.id))){ // a channel just opened: its older messages are needed too
         channels=list;messages=[];last=0;again=true;continue;
       }
-      const roster=JSON.stringify([r.people,list]),changed=!loaded||m||r.messages.length||roster!==JSON.stringify([people,channels]);
-      people=r.people||[];channels=list;loaded=true;$("status").textContent="";
-      // This student or channel is gone: close the chat.
+      const roster=JSON.stringify([r.people,list,r.courses||[]]),changed=!loaded||m||r.messages.length||roster!==JSON.stringify([people,channels,courses]);
+      people=r.people||[];channels=list;courses=r.courses||[];loaded=true;$("status").textContent="";
+      // This student, channel or course is gone: close the chat.
       if(current&&!find(current)) closeChat();
       if(changed) draw();
     }while(outbox.length||again);
@@ -188,20 +215,127 @@ function picture(box,data){
   i.onkeydown=e=>{if(e.key==="Enter") i.onclick()};
   box.replaceChildren(i);
 }
-// Photos load when tapped, to save students' data. The teacher's load by themselves when scrolled to.
+// Photos load by themselves when scrolled to, so older ones use no data until they are seen.
 const watcher=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){watcher.unobserve(e.target);e.target.click()}}),{root:$("log")});
 function photoBox(id){
   const box=document.createElement("div");
   if(pics[id]){picture(box,pics[id]);return box}
-  const b=document.createElement("button");b.className="link";b.textContent="Voir la photo";box.append(b);
+  const b=document.createElement("button");b.className="link";b.textContent="Chargement…";box.append(b);
   b.onclick=async()=>{
     b.disabled=true;b.textContent="Chargement…";
     try{const d=await api("chat_photo",{p_token:me.token,p_message:id});if(!d) throw 0;pics[id]=d;picture(box,d)}
     catch(e){b.disabled=false;b.textContent="Photo non chargée. Réessayer"}
   };
-  if(me.teacher) watcher.observe(b);
+  watcher.observe(b);
   return box;
 }
+
+// ---------- PDF files ----------
+const PDF_MAX=5*1024*1024; // bytes; database.sql has the same limit
+const pdfUrl=data=>URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:"application/pdf"}));
+const forgetPdfs=()=>{Object.values(pdfs).forEach(u=>URL.revokeObjectURL(u));pdfs={}};
+/** The PDF as base64, or null if the file is not really a PDF. */
+async function readPdf(file){
+  if(!(await file.slice(0,1024).text()).includes("%PDF-")) return null;
+  return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(file)});
+}
+function pdfLabel(el,text){el.classList.add("pdf");el.innerHTML=$("pdf").previousElementSibling.outerHTML;const s=document.createElement("span");s.textContent=text;el.append(s);return el}
+/** A PDF loads when tapped, then opens: in a new tab on a computer, as a download on a phone. */
+function pdfBox(id,name,load=()=>api("chat_file",{p_token:me.token,p_message:id}),text=name){
+  const box=document.createElement("div");
+  const link=()=>{const a=document.createElement("a");a.className="link";a.href=pdfs[id];
+    if(matchMedia("(pointer:fine)").matches){a.target="_blank";a.rel="noopener"}else a.download=name;
+    box.replaceChildren(pdfLabel(a,text));return a};
+  if(pdfs[id]){link();return box}
+  const b=document.createElement("button");b.className="link";box.append(pdfLabel(b,text));
+  b.onclick=async()=>{
+    b.disabled=true;pdfLabel(b,"Chargement…");
+    try{const s=session,d=await load();if(s!==session) return;if(!d) throw 0;pdfs[id]=pdfUrl(d);
+      const a=link();if(!navigator.userActivation||navigator.userActivation.isActive) a.click()} // after a slow download, a second tap opens it
+    catch(e){b.disabled=false;pdfLabel(b,text+" : non chargé. Réessayer")}
+  };
+  return box;
+}
+
+// ---------- courses: a list of PDFs and videos ----------
+/** The YouTube video of a link, {id,start}, or null. */
+function youtube(link){
+  let u;try{u=new URL(/^https?:/.test(link)?link:"https://"+link)}catch(e){return null}
+  const host=u.hostname.replace(/^(www|m|music)\./,""),path=u.pathname.split("/");
+  const id=host==="youtu.be"?path[1]:/^youtube(-nocookie)?\.com$/.test(host)?(path[1]==="watch"?u.searchParams.get("v"):/^(embed|shorts|live)$/.test(path[1])?path[2]:""):"";
+  if(!/^[\w-]{11}$/.test(id||"")) return null;
+  const t=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(u.searchParams.get("t")||u.searchParams.get("start")||"")||[];
+  return {id,start:Math.min(86400,(+t[1]||0)*3600+(+t[2]||0)*60+(+t[3]||0))};
+}
+/** Only the picture loads at first; the player, which is heavy, comes when it is tapped. */
+function videoBox(id,start,name){
+  const b=document.createElement("button"),i=document.createElement("img");b.type="button";b.className="video";b.setAttribute("aria-label","Lire la vidéo : "+name);
+  i.alt="";i.loading="lazy";i.src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l18 10L4 22z"/></svg>';b.prepend(i);
+  b.onclick=()=>{const f=document.createElement("iframe");f.className="video";f.title=name;f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;
+    f.referrerPolicy="strict-origin-when-cross-origin";f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&start="+start;b.replaceWith(f)};
+  return b;
+}
+const ICONS={up:"M12 20V4M5 11l7-7 7 7",down:"M12 4v16M5 13l7 7 7-7",delete:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"};
+function itemBox(t){
+  const box=document.createElement("section"),head=document.createElement("div"),name=document.createElement("b");
+  box.className="item";box.dataset.item=t.id;head.className="head";name.textContent=t.name;head.append(name);
+  if(admin){
+    const tools=document.createElement("div"),label=document.createElement("label"),check=document.createElement("input");tools.className="tools";
+    check.type="checkbox";check.onchange=()=>changeItem(t,check.checked?"show":"hide");
+    label.append(check,"Visible");const more=document.createElement("span");more.textContent=" par les étudiants";label.append(more);tools.append(label);
+    [["up","Monter"],["down","Descendre"],["delete","Supprimer"]].forEach(([k,text])=>{
+      const b=document.createElement("button");b.type="button";b.dataset.do=k;b.title=text;b.setAttribute("aria-label",text+" : "+t.name);
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[k]+'"/></svg>';
+      b.onclick=()=>{if(k!=="delete"||confirm("Supprimer « "+t.name+" » ?\n\nCet élément sera effacé définitivement.")) changeItem(t,k)};tools.append(b)});
+    head.append(tools);
+  }
+  box.append(head,t.kind==="video"?videoBox(t.video,t.start,t.name)
+    :pdfBox("item"+t.id,t.name.replace(/[\\/:*?"<>|]/g,"-")+".pdf",()=>api("chat_item_pdf",{p_token:me.token,p_item:t.id}),"Ouvrir le PDF"));
+  return box;
+}
+/** Items already on the page are kept, so a video that is playing goes on. */
+function drawCourse(){
+  const el=$("doc"),items=docs[current].items,focus=document.activeElement;
+  [...el.children].forEach(x=>{if(!items.some(t=>String(t.id)===x.dataset.item)) x.remove()});
+  items.forEach((t,i)=>{
+    const x=[...el.children].find(x=>x.dataset.item===String(t.id))||itemBox(t);
+    if(x!==el.children[i]) el.insertBefore(x,el.children[i]||null);
+    x.classList.toggle("off",!t.visible);
+    if(admin){x.querySelector("input").checked=t.visible;x.querySelectorAll(".tools *").forEach(b=>b.disabled=false);
+      x.querySelector("[data-do=up]").disabled=!i;x.querySelector("[data-do=down]").disabled=i===items.length-1}
+  });
+  if(focus!==document.activeElement&&el.contains(focus)) focus.focus();
+  if(!items.length){const p=document.createElement("p");p.className="hint";p.textContent=admin?"Ce cours est vide. Ajoutez un PDF ou une vidéo.":"Rien à voir pour le moment.";el.append(p)}
+}
+let docShown="";
+/** Shows the open course; its list is downloaded again only when it has changed. */
+async function showCourse(){
+  const c=find(current),el=$("doc"),s=session,key=c.id+":"+c.version+":"+admin;
+  if(docShown===key) return;
+  if(!docShown.startsWith(c.id+":")||!docShown.endsWith(":"+admin)) el.textContent=docs[c.id]?"":"Chargement…";
+  docShown=key;
+  try{
+    if(!docs[c.id]||docs[c.id].version<c.version){const d=await api("chat_course",{p_token:me.token,p_course:+c.id.slice(1)});if(!d) throw 0;if(s!==session) return;docs[c.id]=d;if(docShown===key&&!el.children.length) el.textContent=""}
+    if(docShown===key) drawCourse();
+  }catch(e){
+    if(docShown!==key||s!==session) return;
+    const b=document.createElement("button");b.className="link";b.textContent="Cours non chargé. Réessayer";b.onclick=()=>{docShown="";showCourse()};el.replaceChildren(b);
+  }
+}
+/** Keeps the new list that the server gives back after a change. */
+function gotCourse(id,d){if(!docs[id]||docs[id].version<d.version) docs[id]=d;if(current===id) drawCourse()}
+async function changeItem(t,action){
+  const id=current,s=session,x=$("doc").querySelector('[data-item="'+t.id+'"]');
+  if(x) x.querySelectorAll(".tools input,.tools button").forEach(b=>b.disabled=true);
+  let problem="";
+  try{const r=await api("chat_change_item",{p_token:me.token,p_item:t.id,p_action:action});
+    if(s!==session) return;
+    if(r.error) problem=r.error==="gone"?"Cet élément a déjà été supprimé.":"Changement refusé. Quittez puis entrez à nouveau.";else gotCourse(id,r)}
+  catch(e){problem="Pas de connexion. Le changement n’a peut-être pas été fait."}
+  if(s!==session) return;
+  if(problem){await refresh();if(s!==session) return;if(current===id&&docs[id]) drawCourse();$("status").textContent=problem}
+}
+let sending=false; // PDFs are being added to a course
 
 // ---------- display ----------
 const nearEnd=()=>{const l=$("log");return l.scrollHeight-l.scrollTop-l.clientHeight<80};
@@ -212,6 +346,8 @@ let shown=[];
 function draw(force){
   const teacher=!!me.teacher,end=force||nearEnd(),log=$("log");
   drawList();
+  const course=isCourse(current);$("doc").hidden=!course;log.hidden=course;$("coBar").hidden=!course||!admin;
+  if(course){heading();$("form").hidden=true;$("del").hidden=$("edit").hidden=!admin;showCourse();return}
   const list=messages.filter(m=>m.chat===current).map(m=>({key:m.id,m,mine:m.mine}))
     .concat(outbox.filter(m=>m.to===current).map(m=>({key:"wait"+m.id,m,mine:true,wait:true})));
   // Only what changed is redrawn, so loaded photos and the scroll position stay put.
@@ -222,12 +358,13 @@ function draw(force){
     const b=document.createElement("div");b.className="m"+(mine?" me":"");
     if(isChannel(current)&&!mine){const n=document.createElement("b");n.textContent=m.sender;b.append(n)}
     if(m.photo){if(wait){const x=document.createElement("div");picture(x,m.photo);b.append(x)}else b.append(photoBox(m.id))}
+    if(m.file) b.append(wait?pdfLabel(document.createElement("div"),m.file):pdfBox(m.id,m.file));
     if(m.text) b.append(m.text);
     const t=document.createElement("small");t.textContent=wait?"Envoi…":when(m.at);b.append(t);log.append(b);
   });
   shown=list.map(x=>current+x.key);
   if(!list.length){const p=document.createElement("p");p.className="hint";
-    p.textContent=isChannel(current)?(teacher?"Écrivez une annonce. Elle sera vue par : "+audience(current)+".":"Pas encore d’annonce."):!current?"Choisissez une conversation.":teacher?"Aucun message pour le moment.":"Écrivez un message ou envoyez une photo de votre feuille. Cette conversation est entre vous et "+$("title").textContent+".";log.append(p)}
+    p.textContent=isChannel(current)?(teacher?"Écrivez une annonce. Elle sera vue par : "+audience(current)+".":"Pas encore d’annonce."):!current?"Choisissez une conversation.":teacher?"Aucun message pour le moment.":"Écrivez un message ou envoyez une photo de votre feuille ou un PDF. Cette conversation est entre vous et "+$("title").textContent+".";log.append(p)}
   heading();$("del").hidden=!admin||!current;$("edit").hidden=!admin||!isChannel(current);
   $("form").hidden=!current||(!teacher&&isChannel(current));
   $("text").placeholder=isChannel(current)?"Annonce pour : "+audience(current):"Message";
@@ -236,28 +373,33 @@ function draw(force){
 function markSeen(id,n){if(!document.hidden&&seen[id]!==n){seen[id]=n;store.set("seen:"+me.username,JSON.stringify(seen))}}
 function drawList(){
   const chats=new Map(channels.map(c=>[c.id,{n:0,id:c.id,name:c.name,cls:classOf(c)}]));
+  courses.forEach(c=>chats.set(c.id,{n:c.news,id:c.id,name:c.name,cls:classOf(c),at:c.at}));
   people.forEach(p=>chats.set(p.id,{n:0,id:p.id,name:p.name,cls:classOf(p)}));
   messages.forEach(m=>{const c=chats.get(m.chat);if(!c) return;c.last=m;if(!m.mine)c.n++;chats.delete(m.chat);chats.set(m.chat,c)});
   const open=$("app").classList.contains("open");
   if(open&&chats.has(current)) markSeen(current,chats.get(current).n);
-  const nav=$("items"),focus=document.activeElement.dataset.chat,top=$("list").scrollTop;let unread=0;nav.textContent="";
-  if(!people.length&&(me.teacher||!loaded)){const p=document.createElement("p");p.textContent=loaded?"Aucun étudiant. Ajoutez-les avec accounts.sql.":"Chargement…";nav.append(p)}
+  const nav=$("items"),focus=document.activeElement.dataset.chat,onAdd=document.activeElement===addCo,top=$("list").scrollTop;let unread=0;nav.textContent="";addCo.remove();
+  if(!people.length&&(me.teacher||!loaded)){const p=document.createElement("p");p.textContent=loaded?"Aucun étudiant pour le moment.":"Chargement…";nav.append(p)}
   let part="";
-  [...chats.values()].reverse().sort((a,b)=>rank(a)-rank(b)||(a.last?0:a.name.localeCompare(b.name))).forEach(c=>{
-    const title=isChannel(c.id)?"Annonces":me.teacher?"Étudiants":"Enseignants";
+  [...chats.values()].reverse().sort((a,b)=>rank(a)-rank(b)||(a.last?0:a.name.localeCompare(b.name,"fr",{numeric:true}))).forEach(c=>{
+    const title=isChannel(c.id)?"Annonces":isCourse(c.id)?"Cours":me.teacher?"Étudiants":"Enseignants";
+    if(!isChannel(c.id)&&!addCo.isConnected) nav.append(addCo);
     if(title!==part){part=title;const t=document.createElement("h2");t.textContent=title;nav.append(t)}
-    const n=Math.max(0,c.n-(seen[c.id]||0)),b=document.createElement("button"),name=document.createElement("b"),line=document.createElement("span");unread+=n;
-    b.className=(n?"new ":"")+(c.id===current?"on":"");b.dataset.chat=c.id;name.textContent=c.name;name.dataset.n=n;
-    line.textContent=!c.last?(isChannel(c.id)?"Pas encore d’annonce":"Aucun message"):when(c.last.at)+" · "+(c.last.mine?"Vous : ":isChannel(c.id)?c.last.sender+" : ":"")+(c.last.text||"Photo");
+    const n=Math.min(isCourse(c.id)?1:Infinity,Math.max(0,c.n-(seen[c.id]||0))),b=document.createElement("button"),name=document.createElement("b"),line=document.createElement("span");unread+=n;
+    b.className=(n?"new ":"")+(c.id===current?"on":"");b.dataset.chat=c.id;name.textContent=c.name;name.dataset.n=isCourse(c.id)?"nouveau":n;
+    line.textContent=isCourse(c.id)?"Mis à jour : "+when(c.at):!c.last?(isChannel(c.id)?"Pas encore d’annonce":"Aucun message"):when(c.last.at)+" · "+(c.last.mine?"Vous : ":isChannel(c.id)?c.last.sender+" : ":"")+(c.last.text||c.last.file||"Photo");
     if(c.cls){const i=document.createElement("i");i.textContent=c.cls;name.append(i)}
     b.append(name,line);b.onclick=()=>choose(c.id);nav.append(b);if(focus===String(c.id)) b.focus();
   });
+  if(!addCo.isConnected) nav.append(addCo);
+  if(onAdd) addCo.focus();
   $("list").scrollTop=top;document.title=(unread?"("+unread+") ":"")+"Discussions";
 }
-// Channels stay on top, then the most recent conversations, then the empty ones.
-const rank=c=>(isChannel(c.id)?0:2)+(c.last?0:1);
+// Channels stay on top, then the courses by title, then the most recent conversations, then the empty ones.
+const rank=c=>(isChannel(c.id)?0:isCourse(c.id)?2:4)+(c.last?0:1);
 const isChannel=id=>/^c\d/.test(id);
-const find=id=>people.find(p=>p.id===id)||channels.find(c=>c.id===id);
+const isCourse=id=>/^d\d/.test(id);
+const find=id=>people.find(p=>p.id===id)||channels.find(c=>c.id===id)||courses.find(c=>c.id===id);
 /** "L1 IIA" for a student, the list of classes for a channel (teachers only). */
 const classOf=p=>p.groups?(p.groups.length===9?"Toutes les classes":p.groups.join(", ")):[p.level,p.track].filter(Boolean).join(" ");
 const audience=id=>{const c=find(id);return c?classOf(c).replace("Toutes","toutes"):""};
@@ -268,7 +410,7 @@ function heading(){
 let drafts={};
 function choose(id){
   drafts[current]=$("text").value;current=id;heading();$("text").value=drafts[id]||"";grow();
-  $("app").classList.add("open");shown=[];$("log").textContent="";draw(true);
+  $("app").classList.add("open");shown=[];docShown="";$("log").textContent=$("doc").textContent="";draw(true);
   if(matchMedia("(pointer:fine)").matches) $("text").focus();
 }
 
@@ -284,6 +426,17 @@ $("file").onchange=async()=>{
     if(s!==session) return;
     post({photo,to});
   }
+};
+$("pdf").onchange=async()=>{
+  const files=[...$("pdf").files],s=session,to=current;$("pdf").value="";$("status").textContent="";let problem="";
+  for(const f of files){
+    if(f.size>PDF_MAX){problem+="« "+f.name+" » est trop lourd (5 Mo maximum). ";continue}
+    let pdf=null;try{pdf=await readPdf(f)}catch(e){}
+    if(s!==session) return;
+    if(!pdf){problem+="« "+f.name+" » n’est pas un PDF lisible. Seuls les PDF sont acceptés. ";continue}
+    post({pdf,file:f.name.replace(/\.pdf$/i,"").slice(0,100)+".pdf",to});
+  }
+  if(problem){await refresh();if(s===session) $("status").textContent=problem}
 };
 $("zoom").onclick=()=>$("zoom").close();
 function closeChat(){$("app").classList.remove("open");drafts[current]=$("text").value;current="";$("text").value="";draw()}
@@ -305,42 +458,78 @@ $("addForm").onsubmit=async e=>{
   }catch(e){$("addMsg").textContent="Pas de connexion. Réessayez."}
   $("addOk").disabled=false;
 };
-let editing=null; // the channel being changed, or null for a new one
+let editing=null,forCourse=false; // the channel or course being changed, or null for a new one
 const checks=()=>[...$("chForm").querySelectorAll("input[type=checkbox]")];
-function channelForm(c){
-  editing=c;$("chForm").reset();$("chMsg").textContent="";$("chTitle").textContent=c?"Modifier le canal":"Ajouter un canal d’annonces";
+function channelForm(c,co){
+  editing=c;forCourse=!!co;$("chForm").reset();$("chMsg").textContent="";$("chTitle").textContent=co?(c?"Modifier le cours":"Ajouter un cours"):c?"Modifier le canal":"Ajouter un canal d’annonces";
+  $("chLabel").textContent=co?"Nom du cours":"Nom du canal";$("chInfo").textContent=co?"Tous les enseignants voient ce cours.":"Tous les enseignants voient ce canal et peuvent y écrire.";
   if(c){$("chName").value=c.name;checks().forEach(b=>b.checked=c.groups.includes(b.value))}
   $("chBox").showModal();
 }
 $("addCh").onclick=()=>channelForm(null);
-$("edit").onclick=()=>channelForm(find(current));
+addCo.onclick=()=>channelForm(null,true);
+$("edit").onclick=()=>channelForm(find(current),isCourse(current));
 $("chNo").onclick=()=>$("chBox").close();
 $("chAll").onclick=()=>checks().forEach(b=>b.checked=true);
 $("chForm").onsubmit=async e=>{
-  e.preventDefault();const s=session,groups=checks().filter(b=>b.checked).map(b=>b.value);
+  e.preventDefault();const s=session,co=forCourse,groups=checks().filter(b=>b.checked).map(b=>b.value);
   if(!groups.length){$("chMsg").textContent="Cochez au moins une classe.";return}
   $("chOk").disabled=true;$("chMsg").textContent="Enregistrement…";
   try{
-    const r=await api("chat_save_channel",{p_token:me.token,p_channel:editing?+editing.id.slice(1):null,p_name:$("chName").value,p_groups:groups});
+    const id=editing?+editing.id.slice(1):null,rest={p_token:me.token,p_name:$("chName").value,p_groups:groups};
+    const r=await(co?api("chat_save_course",{p_course:id,...rest}):api("chat_save_channel",{p_channel:id,...rest}));
     if(s===session){
-      if(r.error) $("chMsg").textContent={exists:"Un canal porte déjà ce nom.",name:"Écrivez un nom de 2 à 60 caractères.",gone:"Ce canal a été supprimé.",
+      if(r.error) $("chMsg").textContent={exists:co?"Un cours porte déjà ce nom.":"Un canal porte déjà ce nom.",name:"Écrivez un nom de 2 à 60 caractères.",gone:co?"Ce cours a été supprimé.":"Ce canal a été supprimé.",
         forbidden:"Vous n’avez pas le droit de faire cela. Quittez puis entrez à nouveau."}[r.error]||"Enregistrement impossible. Réessayez.";
       else{await refresh();$("chBox").close();if(s===session&&find(r.id)) choose(r.id)}
     }
   }catch(e){$("chMsg").textContent="Pas de connexion. Réessayez."}
   $("chOk").disabled=false;
 };
+const COURSE_PDF_MAX=10*1024*1024; // bytes; database.sql has the same limit
+$("coPdf").onchange=async()=>{
+  const files=[...$("coPdf").files],id=current,s=session,label=$("coPdfText"),text=label.textContent;$("coPdf").value="";$("status").textContent="";
+  let problem="",n=0;sending=true;$("coPdf").disabled=true;
+  for(const f of files){
+    label.textContent="Envoi "+(++n)+"/"+files.length+"…";
+    if(f.size>COURSE_PDF_MAX){problem+="« "+f.name+" » est trop lourd (10 Mo maximum). ";continue}
+    let pdf=null;try{pdf=await readPdf(f)}catch(e){}
+    if(!pdf){problem+="« "+f.name+" » n’est pas un PDF lisible. ";continue}
+    if(s!==session) break;
+    try{const r=await api("chat_add_item",{p_token:me.token,p_course:+id.slice(1),p_name:f.name.replace(/\.pdf$/i,"").slice(0,120),p_pdf:pdf,p_video:null,p_start:0});
+      if(s!==session) break;if(r.error) throw 0;gotCourse(id,r);if(current===id) $("doc").scrollTop=$("doc").scrollHeight}
+    catch(e){problem+="« "+f.name+" » n’a pas pu être ajouté. "}
+  }
+  sending=false;$("coPdf").disabled=false;label.textContent=text;
+  if(problem&&s===session){await refresh();if(s===session) $("status").textContent=problem}
+};
+let videoFor="";
+$("coVideo").onclick=()=>{videoFor=current;$("viForm").reset();$("viMsg").textContent="";$("viBox").showModal()};
+$("viNo").onclick=()=>$("viBox").close();
+$("viForm").onsubmit=async e=>{
+  e.preventDefault();const s=session,id=videoFor,v=youtube($("viLink").value.trim());
+  if(!v){$("viMsg").textContent="Ce n’est pas un lien vers une vidéo YouTube.";return}
+  $("viOk").disabled=true;$("viMsg").textContent="Ajout…";
+  try{
+    const r=await api("chat_add_item",{p_token:me.token,p_course:+id.slice(1),p_name:$("viName").value,p_pdf:null,p_video:v.id,p_start:v.start});
+    if(s===session){
+      if(r.error) $("viMsg").textContent={name:"Écrivez un nom.",gone:"Ce cours a été supprimé.",forbidden:"Vous n’avez pas le droit de faire cela. Quittez puis entrez à nouveau."}[r.error]||"Ajout impossible. Réessayez.";
+      else{gotCourse(id,r);$("viBox").close();if(current===id) $("doc").scrollTop=$("doc").scrollHeight}
+    }
+  }catch(e){$("viMsg").textContent="Pas de connexion. Réessayez."}
+  $("viOk").disabled=false;
+};
 $("del").onclick=async()=>{
-  const s=session,id=current,p=find(id),ch=isChannel(id);
-  if(!p||!confirm("Supprimer "+p.name+" ?\n\n"+(ch?"Ce canal et toutes ses annonces seront effacés définitivement, pour tout le monde.":"Son compte, ses messages et ses photos seront effacés définitivement, avec vous et avec les autres enseignants."))) return;
+  const s=session,id=current,p=find(id),ch=isChannel(id),co=isCourse(id);
+  if(!p||!confirm("Supprimer "+p.name+" ?\n\n"+(ch?"Ce canal et toutes ses annonces seront effacés définitivement, pour tout le monde.":co?"Ce cours, ses PDF et ses vidéos seront effacés définitivement, pour tout le monde.":"Son compte, ses messages et ses photos seront effacés définitivement, avec vous et avec les autres enseignants."))) return;
   $("del").disabled=true;let problem="";
-  try{const r=await(ch?api("chat_delete_channel",{p_token:me.token,p_channel:+id.slice(1)}):api("chat_delete_student",{p_token:me.token,p_student:id}));if(r.error) problem="Suppression refusée."}
+  try{const r=await(ch?api("chat_delete_channel",{p_token:me.token,p_channel:+id.slice(1)}):co?api("chat_delete_course",{p_token:me.token,p_course:+id.slice(1)}):api("chat_delete_student",{p_token:me.token,p_student:id}));if(r.error) problem="Suppression refusée."}
   catch(e){problem="Pas de connexion. "+p.name+" n’a peut-être pas été supprimé."}
   $("del").disabled=false;
   if(s!==session) return;
   await refresh();if(problem&&s===session) $("status").textContent=problem;
 };
-window.addEventListener("beforeunload",e=>{if(outbox.length) e.preventDefault()});
+window.addEventListener("beforeunload",e=>{if(outbox.length||sending) e.preventDefault()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me){drawList();sync()}});
 
 // ---------- entering and leaving ----------
@@ -357,16 +546,16 @@ async function loadNames(){
   catch(e){fill("Pas de connexion, nouvel essai…",[]);namesTimer=setTimeout(()=>{if(!me) loadNames()},4000)}
 }
 function start(){
-  session++;messages=[];people=[];channels=[];last=0;loaded=false;outbox=[];pics={};shown=[];current="";drafts={};
+  session++;messages=[];people=[];channels=[];courses=[];docs={};docShown="";last=0;loaded=false;outbox=[];pics={};forgetPdfs();shown=[];current="";drafts={};
   try{seen=JSON.parse(store.get("seen:"+me.username))||{}}catch(e){seen={}}
-  admin=false;$("add").hidden=$("addCh").hidden=true;
-  if(me.teacher){const s=session;api("chat_is_admin",{p_token:me.token}).then(yes=>{if(s===session){admin=yes===true;$("add").hidden=$("addCh").hidden=!admin;draw()}}).catch(()=>{})}
+  admin=false;$("add").hidden=$("addCh").hidden=addCo.hidden=true;
+  if(me.teacher){const s=session;api("chat_is_admin",{p_token:me.token}).then(yes=>{if(s===session){admin=yes===true;$("add").hidden=$("addCh").hidden=addCo.hidden=!admin;draw()}}).catch(()=>{})}
   $("login").hidden=true;$("app").hidden=false;$("app").className="";
   $("title").textContent="";$("whoami").textContent=me.name;$("log").textContent="";$("status").textContent="";draw(true);sync();
 }
 function leave(text){
-  ["addBox","chBox"].forEach(id=>{if($(id).open) $(id).close()});
-  session++;clearTimeout(timer);me=null;outbox=[];messages=[];people=[];channels=[];pics={};store.set("me","");
+  ["addBox","chBox","viBox"].forEach(id=>{if($(id).open) $(id).close()});
+  session++;clearTimeout(timer);me=null;outbox=[];messages=[];people=[];channels=[];courses=[];docs={};docShown="";$("doc").textContent="";pics={};forgetPdfs();store.set("me","");
   $("text").value="";$("log").textContent="";$("items").textContent="";showLogin(text);
 }
 $("login").onsubmit=async e=>{
